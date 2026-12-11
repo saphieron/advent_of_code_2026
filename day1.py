@@ -1,17 +1,56 @@
+import csv
 import math
 
-def find_three_largest_in_list(input):
-    return [0,1,2]
 
-def day_1(input):
-    three_largest = find_three_largest_in_list(input)
-    print(three_largest)
-    
-    return math.prod(three_largest)
+def count_elements_and_sort(input: list, should_give_most_elements: bool):
+    element_counts = dict()
+    for id in input:
+        if not id in element_counts:
+            element_counts[id] = 1
+        else:
+            element_counts[id] += 1
+    items = sorted(element_counts.items(),
+                   key=lambda item: item[1], reverse=should_give_most_elements)
+    return items
+
+
+def find_three_largest_in_list(input: list, should_give_most_elements: bool):
+    items = count_elements_and_sort(input, should_give_most_elements)
+
+    result = []
+    for i in range(0, min(3, len(items))):
+        result.append(items[i][0])
+    print(result)
+    return result
+
+
+def day_1_part_1(input: list, should_give_most_elements: bool):
+    three_largest = find_three_largest_in_list(input, should_give_most_elements)
+    product = math.prod(three_largest)
+    print(product)
+    return product
+
+
+def read_in_csv(filename):
+    elements = []
+    with open(filename) as csvfile:
+        myreader = csv.reader(csvfile)
+        for row in myreader:
+            elements.append(int(row[0]))
+    return elements
 
 
 if __name__ == '__main__':
-    inputlist_day_1 = [57, 57, 55, 57, 76, 78, 57, 45, 43,
-                       78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76]
-    result = day_1(inputlist_day_1)
-    print(result)
+    give_most_elements = True
+    day1_testinput = [57, 57, 55, 57, 76, 78, 57, 45, 43,
+                      78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76]
+    result = day_1_part_1(day1_testinput, give_most_elements)
+    print(f"Test - Three most common IDs are: {result}")
+
+    day1_input = read_in_csv("day1_input.csv")
+    result = day_1_part_1(day1_input, give_most_elements)
+    print(f"Three most common IDs are: {result}")
+
+    give_least_elements = False
+    result = day_1_part_1(day1_input, give_least_elements)
+    print(f"Three least common IDs are: {result}")
