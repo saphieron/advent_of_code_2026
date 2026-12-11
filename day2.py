@@ -2,26 +2,45 @@ from common_utils import count_elements
 
 ROBOT_ROUTE = "roygbv"
 
-TEST1_INPUT = "roygbv"
-TEST1_RESULT = 11
-TEST2_INPUT = "vbgyor"
-TEST2_RESULT = 30
-TEST3_INPUT = "vvvvvv"
-TEST3_RESULT = 35
+PART1_TEST1_INPUT = "roygbv"
+PART1_TEST1_RESULT = 11
+PART1_TEST2_INPUT = "vbgyor"
+PART1_TEST2_RESULT = 30
+PART1_TEST3_INPUT = "vvvvvv"
+PART1_TEST3_RESULT = 35
 
-# distance_lookup = {'r':{'r':}}
+PART2_TEST1_INPUT = "vrvbvg"
+PART2_TEST1_RESULT = 33
+PART2_TEST2_INPUT = "groovyyoyo"
+PART2_TEST2_RESULT = 55
+PART2_TEST3_INPUT = "roygbvroygbvroygbv"
+PART2_TEST3_RESULT = 103
+
+MAXIMUM_DISTANCE_SEQUENCE = "rvbgyo"
+MAX_STEP_TO_NEXT = 5
+
 
 def count_stop_occurrences(robot_programming):
     result = count_elements(list(robot_programming))
-    print(result)
     return result
 
+
 def maximise_distance_for_programming(robot_programming):
-    count_stop_occurrences(robot_programming)
+    occurrences = count_stop_occurrences(robot_programming)
     distance = 0
-    for current_pos in range(0, len(ROBOT_ROUTE)):
-        print("TODO continue here")
-        exit(1)
+    step_to_next = MAX_STEP_TO_NEXT
+    for next_max_pos in MAXIMUM_DISTANCE_SEQUENCE:
+        if next_max_pos in occurrences:
+            if next_max_pos != MAXIMUM_DISTANCE_SEQUENCE[0]:
+                distance += (occurrences[next_max_pos]-1) * 6
+                distance += step_to_next
+                step_to_next = MAX_STEP_TO_NEXT
+            else:
+                distance += (occurrences[next_max_pos]) * 6
+        else:
+            step_to_next -= 1
+
+    return distance
 
 
 def traverse_program(robot_programming) -> int:
@@ -44,20 +63,35 @@ def traverse_program(robot_programming) -> int:
     return distance
 
 
-def run_tests(testname, input, expected):
+def run_tests_part1(testname, input, expected):
     actual = traverse_program(input)
     assert expected == actual, f"Expected {expected}, actual {actual}"
     print(f"{testname} - Expected {expected}, actual {actual}")
 
 
-if __name__ == '__main__':
-    run_tests("Test input 1", TEST1_INPUT, TEST1_RESULT)
-    run_tests("Test input 2", TEST2_INPUT, TEST2_RESULT)
-    run_tests("Test input 3", TEST3_INPUT, TEST3_RESULT)
+def run_tests_part2(testname, input, expected):
+    actual = maximise_distance_for_programming(input)
+    assert expected == actual, f"Expected {expected}, actual {actual}"
+    print(f"{testname} - Expected {expected}, actual {actual}")
 
+
+if __name__ == '__main__':
+    print("Part 1\n")
+    run_tests_part1("Test input 1", PART1_TEST1_INPUT, PART1_TEST1_RESULT)
+    run_tests_part1("Test input 2", PART1_TEST2_INPUT, PART1_TEST2_RESULT)
+    run_tests_part1("Test input 3", PART1_TEST3_INPUT, PART1_TEST3_RESULT)
+    robot_program = ""
     with open("input_data/day2_input.txt") as f:
         robot_program = f.readline().strip('\n')
-        result = traverse_program(robot_program)
-        print(f"Day 2 result {result}")
 
-    maximise_distance_for_programming(TEST1_INPUT)
+    result = traverse_program(robot_program)
+    print(f"Day 2, part 1 result {result}")
+
+    print("Part 2\n")
+
+    run_tests_part2("Test input 1", PART2_TEST1_INPUT, PART2_TEST1_RESULT)
+    run_tests_part2("Test input 2", PART2_TEST2_INPUT, PART2_TEST2_RESULT)
+    run_tests_part2("Test input 3", PART2_TEST3_INPUT, PART2_TEST3_RESULT)
+
+    result = maximise_distance_for_programming(robot_program)
+    print(f"Day 2, part 2 result {result}")
