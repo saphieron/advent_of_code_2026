@@ -1,18 +1,7 @@
 import csv
 import math
 
-
-def count_elements_and_sort(input: list, should_give_most_elements: bool):
-    element_counts = dict()
-    for id in input:
-        if not id in element_counts:
-            element_counts[id] = 1
-        else:
-            element_counts[id] += 1
-    items = sorted(element_counts.items(),
-                   key=lambda item: item[1], reverse=should_give_most_elements)
-    return items
-
+from common_utils import count_elements_and_sort
 
 def find_three_largest_in_list(input: list, should_give_most_elements: bool):
     items = count_elements_and_sort(input, should_give_most_elements)
