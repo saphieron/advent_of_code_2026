@@ -25,7 +25,8 @@ def find_three_largest_in_list(input: list, should_give_most_elements: bool):
 
 
 def day_1_part_1(input: list, should_give_most_elements: bool):
-    three_largest = find_three_largest_in_list(input, should_give_most_elements)
+    three_largest = find_three_largest_in_list(
+        input, should_give_most_elements)
     product = math.prod(three_largest)
     print(product)
     return product
@@ -45,11 +46,15 @@ if __name__ == '__main__':
     day1_testinput = [57, 57, 55, 57, 76, 78, 57, 45, 43,
                       78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76]
     result = day_1_part_1(day1_testinput, give_most_elements)
-    print(f"Test - Three most common IDs are: {result}")
+    expected = 186276
+    print(
+        f"Test - Three most common IDs are: expected: {expected}, actual {result}\n")
+    assert (expected == result)
 
-    day1_input = read_in_csv("day1_input.csv")
+    input_data_day1 = "input_data/day1_input.csv"
+    day1_input = read_in_csv(input_data_day1)
     result = day_1_part_1(day1_input, give_most_elements)
-    print(f"Three most common IDs are: {result}")
+    print(f"Three most common IDs are: {result}\n")
 
     give_least_elements = False
     result = day_1_part_1(day1_input, give_least_elements)
