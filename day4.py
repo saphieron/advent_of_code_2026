@@ -39,8 +39,8 @@ class BarcodeSequence:
 
 def find_sequence(barcode_line: str):
     found_sequence = False
-    sequence_start_pos = 0
-    sequence_end_pos = 0
+    sequence_start_pos = -1
+    sequence_end_pos = -1
     for i in range(0, len(barcode_line)):
         if not found_sequence:
             if barcode_line[i] != LOST_COMMAND:
@@ -55,18 +55,73 @@ def find_sequence(barcode_line: str):
     return BarcodeSequence(sequence_start_pos, sequence_end_pos)
 
 
-def find_shortest_programming(barcode_line, sequence):
-    print("TODO continue here")
-    exit(1)
+def check_if_programming_covers_sequence(barcode_line: str, sequence: BarcodeSequence, current_programming: str) -> bool:
+    step_in_programming = 0
+    for i in range(sequence.start, sequence.end+1):
+        if barcode_line[i] == current_programming[step_in_programming] or barcode_line[i] == LOST_COMMAND:
+            step_in_programming += 1
+            if step_in_programming >= len(current_programming):
+                step_in_programming = 0
+            continue
+        else:
+            return False
+    return True
 
-def find_barcode_programming(broken_barcode_lines: str) -> str:
+
+def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence) -> str:
+    if sequence.start < 0:
+        return VALID_COMMANDS[0]  # Any command single letter command will do
+    if sequence.start == sequence.end:
+        return barcode_line[sequence.start]
+
+    current_programming = barcode_line[sequence.start]
+    if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
+        return current_programming
+    for i in range(sequence.start+1, sequence.end+1):
+        # current_programming+=barcode_line[i]
+        if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
+            return current_programming
+
+        if barcode_line[i] != LOST_COMMAND:
+            current_programming += barcode_line[i]
+            continue
+
+        command_with_most_occurences_at_pos = VALID_COMMANDS[0]
+        most_occurences = 0
+        for command in VALID_COMMANDS:
+            for j in range(i, sequence.end, i-sequence.start):
+                occurences = 0
+                if barcode_line[j] == command:
+                    occurences += 1
+            if occurences > most_occurences:
+                command_with_most_occurences_at_pos = command
+        current_programming += command_with_most_occurences_at_pos
+
+    if len(current_programming) > sequence.start:
+        for i in range(0, len(current_programming)-sequence.start):
+            char = current_programming[-1]
+            current_programming = char+current_programming[:-1]
+
+    # if not check_if_programming_covers_sequence(barcode_line, BarcodeSequence(0, len(barcode_line)-1), current_programming):
+    #     print(
+    #         f"The programming wasn't correct yet! barcode line: {barcode_line}, sequence {current_programming}")
+    #     raise Exception("Programming found incorrect")
+
+    return current_programming
+
+
+def find_barcode_programmings(broken_barcode_lines: str) -> int:
+    sum = 0
     for barcode_line in broken_barcode_lines:
         sequence = find_sequence(barcode_line)
-    # Find the maximum sequence length of known characters
+        programming = find_shortest_programming_for_sequence(
+            barcode_line, sequence)
+        sum += len(programming)
+    return sum
 
 
 def run_tests_part1(testname, input, expected):
-    actual = find_barcode_programming(input)
+    actual = find_barcode_programmings(input)
     assert expected == actual, f"Expected {expected}, actual {actual}"
     print(f"{testname} - Expected {expected}, actual {actual}")
 
