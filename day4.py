@@ -17,6 +17,8 @@ TEST_PART1_RESULT4 = 1
 TEST_PART1_INPUT5 = "??b?????"
 TEST_PART1_RESULT5 = 1
 
+TEST_PART1_INPUT6 = "??bg?v??"
+TEST_PART1_RESULT6 = 4
 
 # from enum import Enum
 
@@ -67,18 +69,26 @@ def check_if_programming_covers_sequence(barcode_line: str, sequence: BarcodeSeq
             return False
     return True
 
+# def calculate_command_pos(command_length:int, suffix_length:int, )
+
 
 def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: BarcodeSequence, current_programming: str, pos_in_barcode_line: int) -> str:
     command_with_most_occurences_at_pos = VALID_COMMANDS[0]
     most_occurences = 0
     for command in VALID_COMMANDS:
         occurences = 0
-        for stepping_distance in range(1, sequence.end-pos_in_barcode_line):
-            for j in range(pos_in_barcode_line, sequence.end, len(current_programming)+stepping_distance):
-                # occurences = 0
-                print(f"barcode_line[j] {barcode_line[j]}, at j{j}")
-                if barcode_line[j] == command:
+        for suffix_length in range(0, sequence.end-pos_in_barcode_line):
+            i = 1
+            command_pos = len(current_programming)
+            while (command_pos < len(barcode_line)):
+                if barcode_line[command_pos] == command:
                     occurences += 1
+                command_pos = len(current_programming) + \
+                    (len(current_programming)+1+suffix_length)*i
+                i += 1
+            # for j in range(pos_in_barcode_line, sequence.end, len(current_programming)+suffix_length):
+            #     # occurences = 0
+            #     print(f"barcode_line[j] {barcode_line[j]}, at j{j}")
         if occurences > most_occurences:
             command_with_most_occurences_at_pos = command
 
@@ -121,7 +131,7 @@ def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeS
     return current_programming
 
 
-def find_barcode_programmings(broken_barcode_lines: str) -> int:
+def find_barcode_programming_length(broken_barcode_lines: list[str]) -> int:
     sum = 0
     for barcode_line in broken_barcode_lines:
         sequence = find_sequence(barcode_line)
@@ -132,7 +142,7 @@ def find_barcode_programmings(broken_barcode_lines: str) -> int:
 
 
 def run_tests_part1(testname, input, expected):
-    actual = find_barcode_programmings(input)
+    actual = find_barcode_programming_length(input)
     assert expected == actual, f"Expected {expected}, actual {actual}"
     print(f"{testname} - Expected {expected}, actual {actual}")
 
@@ -140,6 +150,20 @@ def run_tests_part1(testname, input, expected):
 if __name__ == '__main__':
     print("Part 1\n")
 
-    # run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
-    # run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
+    run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
+    run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
     run_tests_part1("Test input 3", [TEST_PART1_INPUT3], TEST_PART1_RESULT3)
+    run_tests_part1("Test input 4", [TEST_PART1_INPUT4], TEST_PART1_RESULT4)
+    run_tests_part1("Test input 5", [TEST_PART1_INPUT5], TEST_PART1_RESULT5)
+    run_tests_part1("Test input 6", [TEST_PART1_INPUT6], TEST_PART1_RESULT6)
+
+    run_tests_part1("Test summed up", [TEST_PART1_INPUT1, TEST_PART1_INPUT2,
+                    TEST_PART1_INPUT3, TEST_PART1_INPUT4, TEST_PART1_INPUT5, TEST_PART1_INPUT6], sum([TEST_PART1_RESULT1, TEST_PART1_RESULT2, TEST_PART1_RESULT3, TEST_PART1_RESULT4, TEST_PART1_RESULT5, TEST_PART1_RESULT6]))
+
+    barcodes = []
+    with open("input_data/day4_input.txt") as f:
+        for line in f:
+            barcodes.append(f.readline().strip('\n'))
+
+    result = find_barcode_programming_length(barcodes)
+    print(f"Day 4, part 1 result {result}")
