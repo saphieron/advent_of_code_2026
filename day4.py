@@ -68,6 +68,22 @@ def check_if_programming_covers_sequence(barcode_line: str, sequence: BarcodeSeq
     return True
 
 
+def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: BarcodeSequence, current_programming: str, pos_in_barcode_line: int) -> str:
+    command_with_most_occurences_at_pos = VALID_COMMANDS[0]
+    most_occurences = 0
+    for command in VALID_COMMANDS:
+        occurences = 0
+        for stepping_distance in range(0, sequence.end-pos_in_barcode_line):
+            for j in range(pos_in_barcode_line, sequence.end, len(current_programming)+stepping_distance):
+                # occurences = 0
+                if barcode_line[j] == command:
+                    occurences += 1
+        if occurences > most_occurences:
+            command_with_most_occurences_at_pos = command
+
+    return command_with_most_occurences_at_pos
+
+
 def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence) -> str:
     if sequence.start < 0:
         return VALID_COMMANDS[0]  # Any command single letter command will do
@@ -77,28 +93,22 @@ def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeS
     current_programming = barcode_line[sequence.start]
     if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
         return current_programming
-    for i in range(sequence.start+1, sequence.end+1):
+    for pos_in_barcode_line in range(sequence.start+1, sequence.end+1):
         # current_programming+=barcode_line[i]
         if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
             return current_programming
 
-        if barcode_line[i] != LOST_COMMAND:
-            current_programming += barcode_line[i]
+        if barcode_line[pos_in_barcode_line] != LOST_COMMAND:
+            current_programming += barcode_line[pos_in_barcode_line]
             continue
 
-        command_with_most_occurences_at_pos = VALID_COMMANDS[0]
-        most_occurences = 0
-        for command in VALID_COMMANDS:
-            for j in range(i, sequence.end, i-sequence.start):
-                occurences = 0
-                if barcode_line[j] == command:
-                    occurences += 1
-            if occurences > most_occurences:
-                command_with_most_occurences_at_pos = command
+        command_with_most_occurences_at_pos = find_fitting_replacement_for_lost_command(
+            barcode_line, sequence, current_programming, pos_in_barcode_line)
+
         current_programming += command_with_most_occurences_at_pos
 
     if len(current_programming) > sequence.start:
-        for i in range(0, len(current_programming)-sequence.start):
+        for pos_in_barcode_line in range(0, len(current_programming)-sequence.start):
             char = current_programming[-1]
             current_programming = char+current_programming[:-1]
 
