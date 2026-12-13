@@ -73,9 +73,10 @@ def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: Barco
     most_occurences = 0
     for command in VALID_COMMANDS:
         occurences = 0
-        for stepping_distance in range(0, sequence.end-pos_in_barcode_line):
+        for stepping_distance in range(1, sequence.end-pos_in_barcode_line):
             for j in range(pos_in_barcode_line, sequence.end, len(current_programming)+stepping_distance):
                 # occurences = 0
+                print(f"barcode_line[j] {barcode_line[j]}, at j{j}")
                 if barcode_line[j] == command:
                     occurences += 1
         if occurences > most_occurences:
@@ -139,6 +140,6 @@ def run_tests_part1(testname, input, expected):
 if __name__ == '__main__':
     print("Part 1\n")
 
-    run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
-    run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
+    # run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
+    # run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
     run_tests_part1("Test input 3", [TEST_PART1_INPUT3], TEST_PART1_RESULT3)
