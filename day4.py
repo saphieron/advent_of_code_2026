@@ -29,6 +29,7 @@ TEST_PART1_RESULT9 = 3
 # TEST_PART1_RESULT10 = 2
 
 TEST_PART1_INPUT10 = "o???b?g"
+                    #   oggob
 TEST_PART1_RESULT10 = 5
 # orr
 
