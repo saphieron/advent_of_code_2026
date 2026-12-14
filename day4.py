@@ -29,7 +29,7 @@ TEST_PART1_RESULT9 = 3
 # TEST_PART1_RESULT10 = 2
 
 TEST_PART1_INPUT10 = "o???b?g"
-                    #   oggob
+#   oggob
 TEST_PART1_RESULT10 = 5
 # orr
 
@@ -77,33 +77,52 @@ def check_if_programming_covers_sequence(barcode_line: str, sequence: BarcodeSeq
     return True
 
 
-def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: BarcodeSequence, current_programming: str, pos_in_barcode_line: int) -> str:
-    command_with_most_occurences_at_pos = VALID_COMMANDS[0]
-    most_occurences = 0
+def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: BarcodeSequence, current_programming: str, pos_in_barcode_line: int) -> list[str]:
+    # command_with_most_occurences_at_pos = VALID_COMMANDS[0]
+    # most_occurences = 0
+    occurences_per_command_type = dict()
+
     for command in VALID_COMMANDS:
         occurences = 0
         for suffix_length in range(0, sequence.end-pos_in_barcode_line):
             i = 1
-            command_pos = len(current_programming)
+            command_pos = sequence.start + len(current_programming)
             while (command_pos < len(barcode_line)):
                 if barcode_line[command_pos] == command:
                     occurences += 1
-                command_pos = len(current_programming) + \
+                command_pos = sequence.start + len(current_programming) + \
                     (len(current_programming)+1+suffix_length)*i
                 i += 1
-        if occurences > most_occurences:
-            command_with_most_occurences_at_pos = command
+        occurences_per_command_type[command] = occurences
 
-    return command_with_most_occurences_at_pos
+    valid_occurences = sorted(occurences_per_command_type.items(),
+                              key=lambda item: item[1], reverse=True)
+
+    valid_commands = [valid_occurences[0][0]]
+    highest_score = valid_occurences[0][1]
+    if len(valid_occurences) > 1:
+        for pair in valid_occurences[1:]:
+            if highest_score == pair[1]:
+                if pair[1] == 0:
+                    break
+                valid_commands.append(pair[0])
+            else:
+                break
+
+        # if occurences > most_occurences:
+        #     command_with_most_occurences_at_pos = command
+
+    return valid_commands
 
 
-def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence) -> str:
+def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence, current_programming: str) -> str:
+    # def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence) -> str:
     if sequence.start < 0:
         return VALID_COMMANDS[0]  # Any command single letter command will do
     if sequence.start == sequence.end:
         return barcode_line[sequence.start]
 
-    current_programming = barcode_line[sequence.start]
+    # current_programming = barcode_line[sequence.start]
     if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
         return current_programming
     for pos_in_barcode_line in range(sequence.start+1, sequence.end+1):
@@ -115,10 +134,22 @@ def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeS
             current_programming += barcode_line[pos_in_barcode_line]
             continue
 
-        command_with_most_occurences_at_pos = find_fitting_replacement_for_lost_command(
+        # command_with_most_occurences_at_pos = find_fitting_replacement_for_lost_command(
+        #     barcode_line, sequence, current_programming, pos_in_barcode_line)
+        command_candidates = find_fitting_replacement_for_lost_command(
             barcode_line, sequence, current_programming, pos_in_barcode_line)
-
-        current_programming += command_with_most_occurences_at_pos
+        if len(command_candidates) == 1:
+            current_programming += command_candidates[0]
+            continue
+        else:
+            shortest_programming = len(barcode_line)
+            best_programming = ""
+            for candidate in command_candidates:
+                programming = find_shortest_programming_for_sequence(
+                    barcode_line, sequence, current_programming+candidate)
+                if len(programming) < shortest_programming:
+                    best_programming = programming
+            current_programming = best_programming
 
     rest = sequence.start % len(current_programming)
     if rest > 0:
@@ -134,7 +165,7 @@ def find_barcode_programming_length(broken_barcode_lines: list[str]) -> int:
     for barcode_line in broken_barcode_lines:
         sequence = find_sequence(barcode_line)
         programming = find_shortest_programming_for_sequence(
-            barcode_line, sequence)
+            barcode_line, sequence, barcode_line[sequence.start])
         print(
             f"barcode line {barcode_line}, found programming {programming}, prog length {len(programming)}")
         sum += len(programming)
@@ -150,15 +181,15 @@ def run_tests_part1(testname, input, expected):
 if __name__ == '__main__':
     print("Part 1\n")
 
-    # run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
-    # run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
-    # run_tests_part1("Test input 3", [TEST_PART1_INPUT3], TEST_PART1_RESULT3)
-    # run_tests_part1("Test input 4", [TEST_PART1_INPUT4], TEST_PART1_RESULT4)
-    # run_tests_part1("Test input 5", [TEST_PART1_INPUT5], TEST_PART1_RESULT5)
-    # run_tests_part1("Test input 6", [TEST_PART1_INPUT6], TEST_PART1_RESULT6)
-    # run_tests_part1("Test input 7", [TEST_PART1_INPUT7], TEST_PART1_RESULT7)
-    # run_tests_part1("Test input 8", [TEST_PART1_INPUT8], TEST_PART1_RESULT8)
-    # run_tests_part1("Test input 9", [TEST_PART1_INPUT9], TEST_PART1_RESULT9)
+    run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
+    run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
+    run_tests_part1("Test input 3", [TEST_PART1_INPUT3], TEST_PART1_RESULT3)
+    run_tests_part1("Test input 4", [TEST_PART1_INPUT4], TEST_PART1_RESULT4)
+    run_tests_part1("Test input 5", [TEST_PART1_INPUT5], TEST_PART1_RESULT5)
+    run_tests_part1("Test input 6", [TEST_PART1_INPUT6], TEST_PART1_RESULT6)
+    run_tests_part1("Test input 7", [TEST_PART1_INPUT7], TEST_PART1_RESULT7)
+    run_tests_part1("Test input 8", [TEST_PART1_INPUT8], TEST_PART1_RESULT8)
+    run_tests_part1("Test input 9", [TEST_PART1_INPUT9], TEST_PART1_RESULT9)
     run_tests_part1("Test input 10", [TEST_PART1_INPUT10], TEST_PART1_RESULT10)
 
     # run_tests_part1("Test summed up", [TEST_PART1_INPUT1, TEST_PART1_INPUT2,
