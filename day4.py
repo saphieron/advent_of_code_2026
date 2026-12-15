@@ -1,3 +1,5 @@
+import sys
+
 TEST_PART1_INPUT1 = "rgbrgbrgbr"
 TEST_PART1_RESULT1 = 3
 
@@ -85,37 +87,14 @@ def check_if_programming_covers_sequence(barcode_line: str, sequence: BarcodeSeq
     return True
 
 
-def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: BarcodeSequence, current_programming: str, pos_in_barcode_line: int) -> list[str]:
-    occurences_per_command_type = dict()
-
-    for command in VALID_COMMANDS:
-        occurences = 0
-        for suffix_length in range(0, sequence.end-pos_in_barcode_line):
-            i = 1
-            command_pos = sequence.start + len(current_programming)
-            while (command_pos < len(barcode_line)):
-                if barcode_line[command_pos] == command:
-                    occurences += 1
-                command_pos = sequence.start + len(current_programming) + \
-                    (len(current_programming)+1+suffix_length)*i
-                i += 1
-        occurences_per_command_type[command] = occurences
-
-    valid_occurences = sorted(occurences_per_command_type.items(),
-                              key=lambda item: item[1], reverse=True)
-
-    valid_commands = [valid_occurences[0][0]]
-    highest_score = valid_occurences[0][1]
-    if len(valid_occurences) > 1:
-        for pair in valid_occurences[1:]:
-            if highest_score == pair[1]:
-                if pair[1] == 0:
-                    break
-                valid_commands.append(pair[0])
-            else:
+def filter_command_candidates_by_occurence(barcode_line: str) -> list[str]:
+    found_commands_in_line = []
+    for candidate in VALID_COMMANDS_LIST:
+        for command_from_barcode in barcode_line:
+            if candidate == command_from_barcode:
+                found_commands_in_line.append(candidate)
                 break
-
-    return valid_commands
+    return found_commands_in_line
 
 
 def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence, current_programming: str) -> str:
@@ -137,7 +116,8 @@ def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeS
             next_programming += barcode_line[pos_in_barcode_line]
             continue
 
-        command_candidates = VALID_COMMANDS_LIST
+        command_candidates = filter_command_candidates_by_occurence(barcode_line)
+        # command_candidates = VALID_COMMANDS_LIST
         if len(command_candidates) == 1:
             next_programming += command_candidates[0]
             continue
@@ -171,8 +151,8 @@ def find_barcode_programming_length(broken_barcode_lines: list[str]) -> int:
             programming = chars_to_prepend + \
                 programming[:-rest]
 
-        print(
-            f"barcode line {barcode_line}, found programming {programming}, prog length {len(programming)}")
+        # print(
+        #     f"barcode line {barcode_line}, found programming {programming}, prog length {len(programming)}")
         sum += len(programming)
     return sum
 
@@ -213,3 +193,9 @@ if __name__ == '__main__':
     result = find_barcode_programming_length(barcodes)
     print(f"Day 4, part 1 result {result}")
     assert 8144 == result, f"Expected {8144}, actual {result}"
+
+    print("Part 2\n")
+    sys.setrecursionlimit(20000)
+    barcode = "".join(barcodes)
+    result = find_barcode_programming_length([barcode])
+    print(f"Day 4, part 2 result {result}")
