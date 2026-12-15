@@ -4,7 +4,7 @@ TEST_PART1_RESULT1 = 3
 TEST_PART1_INPUT2 = "?rv"
 TEST_PART1_RESULT2 = 2
 
-TEST_PART1_INPUT3 = "o??v???y"
+TEST_PART1_INPUT3 = "o??v???y"  # ovyvo
 TEST_PART1_RESULT3 = 5
 
 TEST_PART1_INPUT4 = "???"
@@ -28,12 +28,17 @@ TEST_PART1_RESULT9 = 3
 # TEST_PART1_INPUT10 = "?rg??r??"
 # TEST_PART1_RESULT10 = 2
 
-TEST_PART1_INPUT10 = "o???b?g"
+# TEST_PART1_INPUT10 = "o???b?g"
 #   oggob
-TEST_PART1_RESULT10 = 5
-# orr
+# TEST_PART1_RESULT10 = 5
+TEST_PART1_INPUT10 = "yrrorrrrrrrrrrrrrrrrrrrrrrrrrrrrr?"
+TEST_PART1_RESULT10 = 33
+
+TEST_PART1_INPUT11 = "rorov"
+TEST_PART1_RESULT11 = 5
 
 VALID_COMMANDS = "roygbv"
+VALID_COMMANDS_LIST = ["r", "o", "y", "g", "b", "v"]
 LOST_COMMAND = "?"
 
 
@@ -109,23 +114,19 @@ def find_fitting_replacement_for_lost_command(barcode_line: str, sequence: Barco
             else:
                 break
 
-        # if occurences > most_occurences:
-        #     command_with_most_occurences_at_pos = command
-
     return valid_commands
 
 
 def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence, current_programming: str) -> str:
-    # def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeSequence) -> str:
     if sequence.start < 0:
         return VALID_COMMANDS[0]  # Any command single letter command will do
     if sequence.start == sequence.end:
         return barcode_line[sequence.start]
 
-    # current_programming = barcode_line[sequence.start]
     if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
         return current_programming
-    for pos_in_barcode_line in range(sequence.start+1, sequence.end+1):
+
+    for pos_in_barcode_line in range(sequence.start+len(current_programming), sequence.end+1):
 
         if check_if_programming_covers_sequence(barcode_line, sequence, current_programming):
             break
@@ -134,28 +135,21 @@ def find_shortest_programming_for_sequence(barcode_line: str, sequence: BarcodeS
             current_programming += barcode_line[pos_in_barcode_line]
             continue
 
-        # command_with_most_occurences_at_pos = find_fitting_replacement_for_lost_command(
-        #     barcode_line, sequence, current_programming, pos_in_barcode_line)
-        command_candidates = find_fitting_replacement_for_lost_command(
-            barcode_line, sequence, current_programming, pos_in_barcode_line)
+        command_candidates = VALID_COMMANDS_LIST
         if len(command_candidates) == 1:
             current_programming += command_candidates[0]
             continue
         else:
-            shortest_programming = len(barcode_line)
-            best_programming = ""
+            shortest_programming_found = len(barcode_line)
+            best_programming = current_programming
             for candidate in command_candidates:
                 programming = find_shortest_programming_for_sequence(
                     barcode_line, sequence, current_programming+candidate)
-                if len(programming) < shortest_programming:
+                if len(programming) < shortest_programming_found:
                     best_programming = programming
-            current_programming = best_programming
+                    shortest_programming_found = len(best_programming)
 
-    rest = sequence.start % len(current_programming)
-    if rest > 0:
-        chars_to_prepend = current_programming[-rest:]
-        current_programming = chars_to_prepend + \
-            current_programming[:-rest]
+            current_programming = best_programming
 
     return current_programming
 
@@ -166,6 +160,12 @@ def find_barcode_programming_length(broken_barcode_lines: list[str]) -> int:
         sequence = find_sequence(barcode_line)
         programming = find_shortest_programming_for_sequence(
             barcode_line, sequence, barcode_line[sequence.start])
+        rest = sequence.start % len(programming)
+        if rest > 0:
+            chars_to_prepend = programming[-rest:]
+            programming = chars_to_prepend + \
+                programming[:-rest]
+
         print(
             f"barcode line {barcode_line}, found programming {programming}, prog length {len(programming)}")
         sum += len(programming)
@@ -181,17 +181,18 @@ def run_tests_part1(testname, input, expected):
 if __name__ == '__main__':
     print("Part 1\n")
 
-    run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
-    run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
-    run_tests_part1("Test input 3", [TEST_PART1_INPUT3], TEST_PART1_RESULT3)
-    run_tests_part1("Test input 4", [TEST_PART1_INPUT4], TEST_PART1_RESULT4)
-    run_tests_part1("Test input 5", [TEST_PART1_INPUT5], TEST_PART1_RESULT5)
-    run_tests_part1("Test input 6", [TEST_PART1_INPUT6], TEST_PART1_RESULT6)
-    run_tests_part1("Test input 7", [TEST_PART1_INPUT7], TEST_PART1_RESULT7)
-    run_tests_part1("Test input 8", [TEST_PART1_INPUT8], TEST_PART1_RESULT8)
-    run_tests_part1("Test input 9", [TEST_PART1_INPUT9], TEST_PART1_RESULT9)
-    run_tests_part1("Test input 10", [TEST_PART1_INPUT10], TEST_PART1_RESULT10)
-
+    # run_tests_part1("Test input 1", [TEST_PART1_INPUT1], TEST_PART1_RESULT1)
+    # run_tests_part1("Test input 2", [TEST_PART1_INPUT2], TEST_PART1_RESULT2)
+    # run_tests_part1("Test input 3", [TEST_PART1_INPUT3], TEST_PART1_RESULT3)
+    # run_tests_part1("Test input 4", [TEST_PART1_INPUT4], TEST_PART1_RESULT4)
+    # run_tests_part1("Test input 5", [TEST_PART1_INPUT5], TEST_PART1_RESULT5)
+    # run_tests_part1("Test input 6", [TEST_PART1_INPUT6], TEST_PART1_RESULT6)
+    # run_tests_part1("Test input 7", [TEST_PART1_INPUT7], TEST_PART1_RESULT7)
+    # run_tests_part1("Test input 8", [TEST_PART1_INPUT8], TEST_PART1_RESULT8)
+    # run_tests_part1("Test input 9", [TEST_PART1_INPUT9], TEST_PART1_RESULT9)
+    # run_tests_part1("Test input 10", [TEST_PART1_INPUT10], TEST_PART1_RESULT10)
+    # run_tests_part1("Test input 11", [TEST_PART1_INPUT11], TEST_PART1_RESULT11)
+    
     # run_tests_part1("Test summed up", [TEST_PART1_INPUT1, TEST_PART1_INPUT2,
     #                 TEST_PART1_INPUT3, TEST_PART1_INPUT4, TEST_PART1_INPUT5, TEST_PART1_INPUT6],
     #                 sum([TEST_PART1_RESULT1, TEST_PART1_RESULT2, TEST_PART1_RESULT3, TEST_PART1_RESULT4, TEST_PART1_RESULT5, TEST_PART1_RESULT6]))
@@ -199,9 +200,9 @@ if __name__ == '__main__':
     # run_tests_part1("Test reddit 1", [
     #                 "?rr", "???ro?o", "???rr?", "??b?bb", "b?o?y??y"], sum([1, 2, 1, 1, 3]))
 
-    # barcodes = []
-    # with open("input_data/day4_input.txt", "r") as f:
-    #     for line in f:
-    #         barcodes.append(line.strip('\n'))
-    # result = find_barcode_programming_length(barcodes)
-    # print(f"Day 4, part 1 result {result}")
+    barcodes = []
+    with open("input_data/day4_input.txt", "r") as f:
+        for line in f:
+            barcodes.append(line.strip('\n'))
+    result = find_barcode_programming_length(barcodes)
+    print(f"Day 4, part 1 result {result}")
