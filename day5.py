@@ -1,16 +1,5 @@
-# Starting point time is 0
-# Pressing [A] appends the number to A to the display, if it is 0 it sets it to A, otherwise it becomes e.g. A to AA
-# [*A] Multiplies value by A:  0 *11 = 0, 123 * 11 = 1353
-# [/A] int divides by A
-# [A->B] replaces all occurences of A with B: 101 1->2 = 202, for 0 it does 0->8=8
-# [oct] changes current value (always assumed as decimal) to its octal representation
-# [bksp] rightmost digit is deleted, 123 [bksp]= 12, 0 bksp=0
-#
-#
-#
-
+import copy
 import re
-from enum import Enum
 
 
 TEST_PART1_INPUT1 = "[9] [*9] [/2] [1->9] [oct] [bksp]"
@@ -31,15 +20,18 @@ class ButtonOperation:
         if self.val_type == OP_DIV and self.val_a == 0:
             raise Exception("Cannot use DIV with value 0")
 
-    def __str__(self):
-        return f"<{self.val_type},{self.val_a},{self.val_b}>"
-
-    def __repr__(self):
+    def string_representation(self) -> str:
         if self.val_type == OP_BKSP or self.val_type == OP_OCT:
             return f"<{self.val_type}>"
         if self.val_type == OP_SIMPLE_NUM or self.val_type == OP_MULT or self.val_type == OP_DIV:
             return f"<{self.val_type},{self.val_a}>"
         return f"<{self.val_type},{self.val_a},{self.val_b}>"
+
+    def __str__(self):
+        return self.string_representation()
+
+    def __repr__(self):
+        return self.string_representation()
 
     def perform_operation(self, input: int) -> int:
         if self.val_type == OP_SIMPLE_NUM:
@@ -156,8 +148,8 @@ def sum_of_all_variants_part1(input: str) -> int:
             result[value] = chain
             sum += value
 
-    for key in result:
-        print(f"{key}, {result[key]}")
+    # for key in result:
+    #     print(f"{key}, {result[key]}")
 
     print(sum)
     return sum
@@ -165,6 +157,34 @@ def sum_of_all_variants_part1(input: str) -> int:
 
 def sum_of_all_variants_part2(input: str) -> int:
     sum = 0
+    starter_ops, other_ops = parse_buttons(input)
+    all_operations = starter_ops + other_ops
+    results = {}
+    start_value = 0
+    for start_op in starter_ops:
+        op_value = start_op.perform_operation(start_value)
+        if not start_value in results:
+            results[op_value] = [start_op]
+            sum += op_value
+    still_some_change = True
+    while still_some_change:
+        still_some_change = False
+        keys_of_this_round = list(results.keys())
+        for key in keys_of_this_round:
+            for op in all_operations:
+                next_value = op.perform_operation(key)
+                if len(str(next_value)) > 4:
+                    # print(
+                    #     f"{next_value} too long, with op {results[key]} + {op}")
+                    continue
+                if not next_value in results:
+                    previous_ops = results[key]
+                    second_round = copy.deepcopy(previous_ops)
+                    second_round.append(op)
+                    results[next_value] = second_round
+                    still_some_change = True
+                    # print(f"added {next_value}, with op {second_round}")
+                    sum += next_value
     return sum
 
 
@@ -194,6 +214,6 @@ if __name__ == '__main__':
 
     print("Part 2\n")
     run_tests_part2("Test input 1", TEST_PART1_INPUT1, 35332647)
-    
+
     result = sum_of_all_variants_part2(available_buttons)
     print(f"Day 5, part 2 result {result}")
