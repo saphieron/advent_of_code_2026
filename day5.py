@@ -134,7 +134,7 @@ def parse_buttons(input: str):
     return starter_ops, other_ops
 
 
-def sum_of_all_variants(input: str) -> int:
+def sum_of_all_variants_part1(input: str) -> int:
     starter_ops, other_ops = parse_buttons(input)
     result = {}
     all_operations = starter_ops + other_ops
@@ -163,8 +163,19 @@ def sum_of_all_variants(input: str) -> int:
     return sum
 
 
+def sum_of_all_variants_part2(input: str) -> int:
+    sum = 0
+    return sum
+
+
 def run_tests_part1(testname, input, expected):
-    actual = sum_of_all_variants(input)
+    actual = sum_of_all_variants_part1(input)
+    assert expected == actual, f"Expected {expected}, actual {actual}"
+    print(f"{testname} - Expected {expected}, actual {actual}")
+
+
+def run_tests_part2(testname, input, expected):
+    actual = sum_of_all_variants_part2(input)
     assert expected == actual, f"Expected {expected}, actual {actual}"
     print(f"{testname} - Expected {expected}, actual {actual}")
 
@@ -178,5 +189,11 @@ if __name__ == '__main__':
     with open("input_data/day5_input.txt", "r") as f:
         for line in f:
             available_buttons = line.strip('\n')
-    result = sum_of_all_variants(available_buttons)
+    result = sum_of_all_variants_part1(available_buttons)
     print(f"Day 5, part 1 result {result}")
+
+    print("Part 2\n")
+    run_tests_part2("Test input 1", TEST_PART1_INPUT1, 35332647)
+    
+    result = sum_of_all_variants_part2(available_buttons)
+    print(f"Day 5, part 2 result {result}")
