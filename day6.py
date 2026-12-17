@@ -1,3 +1,4 @@
+import pickle
 import math
 
 TEST_PART1_INPUT1 = """7-8
@@ -20,6 +21,17 @@ def print_graph_formatted(graph: dict[str][list[str]]):
 MAX_VALUE = math.inf
 
 
+def reconstruct_path_from_distances(source, destination, distances, previous_vertices) -> list[str]:
+    if previous_vertices[source][destination] == None:
+        return []
+    path = [destination]
+    dest_temp = destination
+    while source != dest_temp:
+        dest_temp = previous_vertices[source][dest_temp]
+        path.insert(0, dest_temp)
+    return path
+
+
 def find_center_from_distances(graph: dict[str][list[str]], distances: dict[str, dict[str, int]]) -> str:
     maximum = 0
     vertex_in_center = 0
@@ -39,21 +51,26 @@ def find_center_from_distances(graph: dict[str][list[str]], distances: dict[str,
     return str(vertex_in_center)
 
 
-def floyd_warshall_algorithm(graph: dict[str][list[str]]) -> dict[str, dict[str, int]]:
+def floyd_warshall_algorithm(graph: dict[str][list[str]]):
     distances = {}
+    previous_vertices = {}
     for key_x in graph:
         distances[key_x] = {}
+        previous_vertices[key_x] = {}
         for key_y in graph:
             distances[key_x][key_y] = MAX_VALUE
+            previous_vertices[key_x][key_y] = None
 
-    number_of_vertices = len(graph.keys())
     # all the distances between the direct neighbours:
     for key in graph:
         distances[key][key] = 0  # distance to self is obv 0
+        previous_vertices[key][key] = key
         # distance to direct neighbours is just 1
         for neighbour in graph[key]:
             distances[key][neighbour] = 1
             distances[neighbour][key] = 1
+            previous_vertices[key][neighbour] = key
+            previous_vertices[neighbour][key] = neighbour
 
     vertices_list = []
     for key in graph.keys():
@@ -69,8 +86,9 @@ def floyd_warshall_algorithm(graph: dict[str][list[str]]) -> dict[str, dict[str,
             for j in vertices_list:
                 if distances[i][j] > distances[i][k] + distances[k][j]:
                     distances[i][j] = distances[i][k] + distances[k][j]
+                    previous_vertices[i][j] = previous_vertices[k][j]
         print("|")
-    return distances
+    return (distances, previous_vertices)
 
 
 def assemble_graph(instruction_manual_lines: list[str]) -> dict[str][list[str]]:
@@ -92,10 +110,24 @@ def assemble_graph(instruction_manual_lines: list[str]) -> dict[str][list[str]]:
     return graph
 
 
-def find_graph_center(instructions: list[str]) -> str:
+def find_graph_center(instructions: list[str]):
     graph = assemble_graph(instructions)
-    distances = floyd_warshall_algorithm(graph)
-    return find_center_from_distances(graph, distances)
+    distances, previous_vertices = floyd_warshall_algorithm(graph)
+    center = find_center_from_distances(graph, distances)
+
+    with open('input_data/distances.pickle', 'wb') as file:
+        pickle.dump(distances, file)
+
+    with open('input_data/previous_vertices.pickle', 'wb') as file:
+        pickle.dump(previous_vertices, file)
+
+    with open('input_data/graph.pickle', 'wb') as file:
+        pickle.dump(graph, file)
+
+    with open('input_data/center.pickle', 'wb') as file:
+        pickle.dump(center, file)
+
+    return (center, previous_vertices)
 
 
 def run_tests_part1(testname, input, expected):
@@ -104,14 +136,57 @@ def run_tests_part1(testname, input, expected):
     print(f"{testname} - Expected {expected}, actual {actual}")
 
 
+def part2(graph, distances, previous_vertices, center):
+    # print_graph_formatted(graph)
+    # print(distances)
+    # print(previous_vertices)
+    # print(center)
+
+    path_center_to_1 = reconstruct_path_from_distances(
+        center, "1", distances, previous_vertices)
+    print(path_center_to_1)
+    path_center_to_2 = reconstruct_path_from_distances(
+        center, "2", distances, previous_vertices)
+    print(path_center_to_2)
+    path_center_to_3 = reconstruct_path_from_distances(
+        center, "3", distances, previous_vertices)
+    print(path_center_to_3)
+
+
 if __name__ == '__main__':
     print("Part 1\n")
-    run_tests_part1("Test 1", TEST_PART1_INPUT1.split(
-        "\n"), TEST_PART1_RESULT1)
+    # run_tests_part1("Test 1", TEST_PART1_INPUT1.split(
+    #     "\n"), TEST_PART1_RESULT1)
 
-    instruction_lines = []
-    with open("input_data/day6_input.txt", "r") as f:
-        for line in f:
-            instruction_lines.append(line.strip('\n'))
-    result = find_graph_center(instruction_lines)
-    print(f"Day 5, part 1 result {result}")
+    # instruction_lines = []
+    # with open("input_data/day6_input.txt", "r") as f:
+    #     for line in f:
+    #         instruction_lines.append(line.strip('\n'))
+    # center, previous_vertices = find_graph_center(instruction_lines)
+    # print(f"Day 5, part 1 result {center}")
+
+    distances = {}
+    previous_vertices = {}
+    graph = {}
+    center = ""
+    with open('input_data/distances.pickle', 'rb') as file:
+        serialized_data = file.read()
+        file.seek(0)
+        distances = pickle.load(file)
+
+    with open('input_data/previous_vertices.pickle', 'rb') as file:
+        serialized_data = file.read()
+        file.seek(0)
+        previous_vertices = pickle.load(file)
+
+    with open('input_data/graph.pickle', 'rb') as file:
+        serialized_data = file.read()
+        file.seek(0)
+        graph = pickle.load(file)
+
+    with open('input_data/center.pickle', 'rb') as file:
+        serialized_data = file.read()
+        file.seek(0)
+        center = pickle.load(file)
+
+    part2(graph, distances, previous_vertices, center)
