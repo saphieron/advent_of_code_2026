@@ -1,5 +1,5 @@
-import copy
-import collections
+import math
+
 TEST_PART1_INPUT1 = """7-8
 6-9,8
 1-4,6
@@ -10,8 +10,6 @@ TEST_PART1_INPUT1 = """7-8
 
 TEST_PART1_RESULT1 = "6"
 
-# def insert_vertex_in_graph(graph:dict[str][list[str]], vertex:str):
-
 
 def print_graph_formatted(graph: dict[str][list[str]]):
     for key in graph:
@@ -19,11 +17,10 @@ def print_graph_formatted(graph: dict[str][list[str]]):
         print(key + " -> " + ','.join(edges_to))
 
 
-MAX_VALUE = 999999999
+MAX_VALUE = math.inf
 
 
 def find_center_from_distances(graph: dict[str][list[str]], distances: dict[str, dict[str, int]]) -> str:
-    # print(distances)
     maximum = 0
     vertex_in_center = 0
     vertices_list = []
@@ -31,19 +28,10 @@ def find_center_from_distances(graph: dict[str][list[str]], distances: dict[str,
         vertices_list.append(key)
     minimum = MAX_VALUE
     for i in vertices_list:
-        # sum_paths_for_vertex = 0
         max_for_vertex = 0
         for j in vertices_list:
-            # for i_int in range(1, number_of_vertices+1):
-            #     sum_paths_for_vertex = 0
-            #     for j_int in range(1, number_of_vertices+1):
-            # i = str(i_int)
-            # j = str(j_int)
             if distances[i][j] > max_for_vertex and distances[i][j] != MAX_VALUE:
                 max_for_vertex = distances[i][j]
-        # if sum_paths_for_vertex > maximum and sum_paths_for_vertex > 0:
-        #     maximum = sum_paths_for_vertex
-        #     vertex_in_center = i
         if max_for_vertex < minimum:
             vertex_in_center = i
             minimum = max_for_vertex
@@ -52,7 +40,6 @@ def find_center_from_distances(graph: dict[str][list[str]], distances: dict[str,
 
 
 def floyd_warshall_algorithm(graph: dict[str][list[str]]) -> dict[str, dict[str, int]]:
-    # distances = collections.defaultdict(dict)
     distances = {}
     for key_x in graph:
         distances[key_x] = {}
@@ -68,21 +55,21 @@ def floyd_warshall_algorithm(graph: dict[str][list[str]]) -> dict[str, dict[str,
             distances[key][neighbour] = 1
             distances[neighbour][key] = 1
 
-    # for k_int in range(1, number_of_vertices+1):
-        #     for i_int in range(1, number_of_vertices+1):
-        #         for j_int in range(1, number_of_vertices+1):
     vertices_list = []
     for key in graph.keys():
         vertices_list.append(key)
     vertices_list = sorted(vertices_list)
+    count = 0
     for k in vertices_list:
+        print("-", end="")
         for i in vertices_list:
+            count += 1
+            if count % 100 == 0:
+                print(".", end="", flush=True)
             for j in vertices_list:
-                # k = str(k_int)
-                # i = str(i_int)
-                # j = str(j_int)
                 if distances[i][j] > distances[i][k] + distances[k][j]:
-                    distances[i][k] = distances[i][k] + distances[k][j]
+                    distances[i][j] = distances[i][k] + distances[k][j]
+        print("|")
     return distances
 
 
@@ -102,19 +89,11 @@ def assemble_graph(instruction_manual_lines: list[str]) -> dict[str][list[str]]:
                 graph[vertex_target] = []
             graph[vertex_target].append(vertex_source)
 
-    print_graph_formatted(graph)
-
     return graph
 
 
 def find_graph_center(instructions: list[str]) -> str:
     graph = assemble_graph(instructions)
-    edges = []
-    for key in graph.keys():
-        edges.append(int(key))
-    edges = sorted(edges)
-    print(edges)
-    # exit(1)
     distances = floyd_warshall_algorithm(graph)
     return find_center_from_distances(graph, distances)
 
