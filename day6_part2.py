@@ -63,7 +63,7 @@ def traverse_graph_for_ordering(graph: dict[str][list[str]]):
             corners.append(vertex)
 
     print(len(ordered_graph.graph_in_array))
-    print(corners)
+    print(f"corners: {corners}")
 
     ordered_graph.top_left = corners[0]
     ordered_graph.graph_in_array[0][0] = ordered_graph.top_left
